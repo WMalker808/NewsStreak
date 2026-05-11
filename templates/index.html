@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewStreaks — Your Guardian Reading Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- Guardian masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-left">
+        <span class="masthead-support">Support the Guardian</span>
+      </div>
+      <div class="masthead-logo">
+        <span class="logo-the">The</span>
+        <span class="logo-guardian">Guardian</span>
+      </div>
+      <div class="masthead-right">
+        <span class="masthead-member">Supporter since {{ reader.member_since }}</span>
+      </div>
+    </div>
+    <div class="masthead-rule"></div>
+    <div class="product-bar">
+      <span class="product-name">NewStreaks</span>
+      <span class="product-tagline">Your reading story</span>
+    </div>
+  </header>
+
+  <main class="dashboard">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="hero-greeting">Good evening, {{ reader.name }}</p>
+        <h1 class="hero-headline">You're on a <em class="streak-hero-number" data-target="{{ reader.current_streak }}">0</em>-day streak</h1>
+        <p class="hero-sub">Your longest ever is {{ reader.longest_streak }} days — keep going.</p>
+      </div>
+    </section>
+
+    <!-- Period toggle -->
+    <div class="period-bar">
+      <span class="period-label">Showing:</span>
+      <div class="period-tabs">
+        <button class="period-tab active" data-period="7d">Last week</button>
+        <button class="period-tab" data-period="30d">Last 30 days</button>
+        <button class="period-tab" data-period="90d">Last 3 months</button>
+        <button class="period-tab" data-period="all">All time</button>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <section class="kpi-row">
+      <div class="kpi-card">
+        <span class="kpi-value" id="kpi-articles" data-target="{{ initial_data.total_articles }}">0</span>
+        <span class="kpi-label">Articles read</span>
+        <span class="kpi-icon">&#128240;</span>
+      </div>
+      <div class="kpi-card kpi-streak">
+        <span class="kpi-value" id="kpi-streak" data-target="{{ reader.current_streak }}">0</span>
+        <span class="kpi-label">Day streak</span>
+        <span class="kpi-icon kpi-flame">&#128293;</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value" id="kpi-hours" data-target="{{ initial_data.reading_hours }}">0</span>
+        <span class="kpi-label">Hours reading</span>
+        <span class="kpi-icon">&#9200;</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value" id="kpi-avg" data-target="{{ initial_data.avg_per_day }}" data-decimal="1">0</span>
+        <span class="kpi-label">Articles per day</span>
+        <span class="kpi-icon">&#128200;</span>
+      </div>
+    </section>
+
+    <!-- Main grid -->
+    <div class="main-grid">
+
+      <!-- Streak calendar -->
+      <section class="card card-full">
+        <div class="card-header">
+          <h2 class="card-title">Reading streak</h2>
+          <span class="card-badge streak-badge">{{ reader.current_streak }} days and counting</span>
+        </div>
+        <div class="calendar-legend">
+          <span>13 weeks</span>
+          <div class="legend-swatches">
+            <span class="swatch swatch-0"></span>
+            <span class="swatch swatch-1"></span>
+            <span class="swatch swatch-2"></span>
+            <span class="swatch swatch-3"></span>
+            <span class="swatch swatch-4"></span>
+            <span class="legend-text">More</span>
+          </div>
+        </div>
+        <div class="calendar-wrap">
+          <div class="calendar-days-label">
+            <span>Mon</span><span>Wed</span><span>Fri</span>
+          </div>
+          <div id="streak-calendar" class="calendar-grid"></div>
+        </div>
+      </section>
+
+      <!-- Reading clock -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">When you read</h2>
+          <span class="card-meta">Articles by hour of day</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="clock-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Top topics -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Your top topics</h2>
+          <span class="card-meta">Most-read tags</span>
+        </div>
+        <div class="chart-wrap chart-wrap-tall">
+          <canvas id="topics-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Sections donut -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Sections breakdown</h2>
+          <span class="card-meta">Where you spend your time</span>
+        </div>
+        <div class="chart-wrap chart-donut-wrap">
+          <canvas id="sections-chart"></canvas>
+        </div>
+        <div id="sections-legend" class="sections-legend"></div>
+      </section>
+
+      <!-- Fun facts -->
+      <section class="card card-facts">
+        <div class="card-header">
+          <h2 class="card-title">Did you know?</h2>
+        </div>
+        <ul class="facts-list">
+          {% for fact in reader.fun_facts %}
+          <li class="fact-item">
+            <span class="fact-bullet"></span>
+            <span>{{ fact }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+    </div>
+
+    <!-- Badges -->
+    <section class="badges-section">
+      <div class="section-header">
+        <h2 class="section-title">Achievements</h2>
+        <span class="section-count">{{ reader.badges | selectattr('earned') | list | length }}/{{ reader.badges | length }} earned</span>
+      </div>
+      <div class="badges-grid">
+        {% for badge in reader.badges %}
+        <div class="badge-card {% if badge.earned %}badge-earned{% else %}badge-locked{% endif %}">
+          <div class="badge-icon-wrap">
+            <svg class="badge-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              {% if badge.icon == 'sunrise' %}
+                <path d="M12 2v2M4.22 4.22l1.42 1.42M2 12h2M20 12h2M18.36 5.64l1.42-1.42M12 6a6 6 0 0 1 6 6H6a6 6 0 0 1 6-6z"/><path d="M2 20h20"/>
+              {% elif badge.icon == 'moon' %}
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              {% elif badge.icon == 'flame' %}
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+              {% elif badge.icon == 'landmark' %}
+                <line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>
+              {% elif badge.icon == 'globe' %}
+                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              {% elif badge.icon == 'book-open' %}
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              {% elif badge.icon == 'leaf' %}
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+              {% elif badge.icon == 'trophy' %}
+                <polyline points="14.5 17 20.5 17"/><polyline points="3.5 17 9.5 17"/><path d="M12 17v4"/><path d="M7.5 4H4a1 1 0 0 0-1 1v4.5a4.5 4.5 0 0 0 9 0V5a1 1 0 0 0-1-1H7.5z"/><path d="M16.5 4H20a1 1 0 0 1 1 1v4.5a4.5 4.5 0 0 1-9 0V5a1 1 0 0 1 1-1h3.5z"/>
+              {% endif %}
+            </svg>
+            {% if not badge.earned %}
+            <svg class="badge-lock" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            {% endif %}
+          </div>
+          <div class="badge-info">
+            <span class="badge-name">{{ badge.name }}</span>
+            <span class="badge-desc">{{ badge.desc }}</span>
+            {% if not badge.earned and badge.progress is defined %}
+            <div class="badge-progress">
+              <div class="badge-progress-bar" style="width: {{ (badge.progress / badge.target * 100)|int }}%"></div>
+            </div>
+            <span class="badge-progress-label">{{ badge.progress }}/{{ badge.target }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Reading personality -->
+    <section class="personality-section">
+      <div class="personality-inner">
+        <div class="personality-label">Your reading personality</div>
+        <h2 class="personality-title">{{ reader.reading_personality }}</h2>
+        <p class="personality-desc">{{ reader.reading_personality_desc }}</p>
+        <div class="personality-share">
+          <button class="share-btn" id="share-btn">Share your streak</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>NewStreaks &bull; A Guardian prototype</span>
+    </div>
+  </footer>
+
+  <script>
+    window.READER_DATA = {{ reader | tojson }};
+    window.INITIAL_DATA = {{ initial_data | tojson }};
+  </script>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
